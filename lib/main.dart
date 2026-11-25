@@ -1,12 +1,27 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'firebase_options.dart';
+import 'services/presence_service.dart';
 import 'screens/start_screen.dart';
+import 'screens/auth_screen.dart';
 import 'screens/sign_up_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/destinations_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/buddies_screen.dart';
+import 'screens/chat_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  if (FirebaseAuth.instance.currentUser != null) {
+    PresenceService.start();
+  }
+
   runApp(const WanderlyApp());
 }
 
@@ -17,8 +32,35 @@ class WanderlyApp extends StatefulWidget {
   State<WanderlyApp> createState() => _WanderlyAppState();
 }
 
-class _WanderlyAppState extends State<WanderlyApp> {
+class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
   ThemeMode _themeMode = ThemeMode.light;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('App lifecycle state changed: $state');
+    switch (state) {
+      case AppLifecycleState.resumed:
+        PresenceService.setOnline();
+        break;
+      case AppLifecycleState.paused:
+        PresenceService.setOffline();
+        break;
+      default:
+        break;
+    }
+  }
 
   void _toggleTheme() {
     setState(() {
@@ -36,6 +78,10 @@ class _WanderlyAppState extends State<WanderlyApp> {
         builder: (context, state) => StartScreen(onToggleTheme: _toggleTheme),
       ),
       GoRoute(
+        path: '/auth',
+        builder: (context, state) => const AuthScreen(),
+      ),
+      GoRoute(
         path: '/signup',
         builder: (context, state) => const SignUpScreen(),
       ),
@@ -49,6 +95,24 @@ class _WanderlyAppState extends State<WanderlyApp> {
       GoRoute(
         path: '/destinations',
         builder: (context, state) => const DestinationsScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/buddies',
+        builder: (context, state) => const BuddiesScreen(),
+      ),
+      GoRoute(
+        path: '/chat',
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>?;
+          return ChatScreen(
+            peerId: data?['peerId']?.toString() ?? '',
+            peerName: data?['peerName']?.toString() ?? 'Travel Buddy',
+          );
+        },
       ),
     ],
   );

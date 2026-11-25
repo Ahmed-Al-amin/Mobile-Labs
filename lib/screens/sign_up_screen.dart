@@ -1,6 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../services/presence_service.dart';
 import '../utils/validators.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -19,6 +22,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _travelStyleController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      _emailController.text = user.email ?? '';
+    }
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
@@ -29,6 +41,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final id = user.uid;
+        FirebaseFirestore.instance.collection('users').doc(id).set({
+          'userId': id,
+          'name': _nameController.text.trim(),
+          'email': user.email ?? _emailController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'travelStyle': _travelStyleController.text.trim(),
+          'createdAt': FieldValue.serverTimestamp(),
+        }).catchError((e) => debugPrint('Failed to save profile: $e'));
+      }
+      PresenceService.start();
       context.push('/welcome', extra: _nameController.text.trim());
     }
   }
@@ -62,6 +87,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     border: OutlineInputBorder(),
                   ),
                   validator: Validators.validateEmail,
+                  readOnly: true,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,6 +7,16 @@ class StartScreen extends StatelessWidget {
   final VoidCallback onToggleTheme;
 
   const StartScreen({super.key, required this.onToggleTheme});
+
+  Future<void> _onStartExploring(BuildContext context) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (!context.mounted) return;
+      context.push('/auth');
+    } else {
+      await openAfterAuth(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +55,7 @@ class StartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 36),
               ElevatedButton(
-                onPressed: () {
-                  context.push('/signup');
-                },
+                onPressed: () => _onStartExploring(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF0F5A50),
@@ -79,5 +89,24 @@ class StartScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> openAfterAuth(BuildContext context) async {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return;
+
+  final doc = await FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .get();
+
+  if (!context.mounted) return;
+
+  if (doc.exists) {
+    final name = doc.data()?['name'] as String? ?? 'Traveler';
+    context.go('/welcome', extra: name);
+  } else {
+    context.go('/signup');
   }
 }

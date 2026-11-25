@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../viewmodels/destinations_view_model.dart';
 import '../widgets/flag_image.dart';
@@ -44,6 +45,16 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                 ),
               );
             },
+          ),
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () => context.push('/profile'),
+            tooltip: 'My Profile',
+          ),
+          IconButton(
+            icon: const Icon(Icons.groups),
+            onPressed: () => context.push('/buddies'),
+            tooltip: 'Travel Buddies',
           ),
         ],
       ),
