@@ -13,6 +13,8 @@ import 'screens/destinations_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/buddies_screen.dart';
 import 'screens/chat_screen.dart';
+import 'screens/sensor_lab_screen.dart';
+import 'screens/cafes_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -113,6 +115,14 @@ class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
             peerName: data?['peerName']?.toString() ?? 'Travel Buddy',
           );
         },
+      ),
+      GoRoute(
+        path: '/sensor-lab',
+        builder: (context, state) => const SensorLabScreen(),
+      ),
+      GoRoute(
+        path: '/cafes',
+        builder: (context, state) => const CafesScreen(),
       ),
     ],
   );

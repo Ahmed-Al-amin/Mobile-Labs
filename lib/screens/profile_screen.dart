@@ -60,6 +60,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text('My Profile'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.sensors),
+            onPressed: () => context.push('/sensor-lab'),
+            tooltip: 'Sensor Lab',
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _signOut,
             tooltip: 'Sign out',
