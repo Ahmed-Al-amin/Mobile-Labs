@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/presence_service.dart';
+import '../widgets/dark_mode_tile.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -72,27 +73,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
       body: SafeArea(
-        child: !loaded
-            ? const Center(child: CircularProgressIndicator())
-            : profile == null
-                ? const Center(child: Text('No profile yet'))
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildField('Name', profile!['name']),
-                        _buildField('Email', profile!['email']),
-                        _buildField('Phone', profile!['phone']),
-                        _buildField('Travel Style', profile!['travelStyle']),
-                        if (profile!['createdAt'] != null)
-                          _buildField(
-                            'Created At',
-                            (profile!['createdAt'] as Timestamp).toDate().toString(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const DarkModeTile(),
+            Expanded(
+              child: !loaded
+                  ? const Center(child: CircularProgressIndicator())
+                  : profile == null
+                      ? const Center(child: Text('No profile yet'))
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildField('Name', profile!['name']),
+                              _buildField('Email', profile!['email']),
+                              _buildField('Phone', profile!['phone']),
+                              _buildField('Travel Style', profile!['travelStyle']),
+                              if (profile!['createdAt'] != null)
+                                _buildField(
+                                  'Created At',
+                                  (profile!['createdAt'] as Timestamp)
+                                      .toDate()
+                                      .toString(),
+                                ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
+                        ),
+            ),
+          ],
+        ),
       ),
     );
   }

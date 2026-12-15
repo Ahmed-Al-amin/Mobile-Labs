@@ -2,11 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../state/theme_controller.dart';
 
 class StartScreen extends StatelessWidget {
-  final VoidCallback onToggleTheme;
-
-  const StartScreen({super.key, required this.onToggleTheme});
+  const StartScreen({super.key});
 
   Future<void> _onStartExploring(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
@@ -74,7 +75,7 @@ class StartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: onToggleTheme,
+                onPressed: () => context.read<ThemeController>().toggle(),
                 child: Text(
                   'Toggle theme',
                   style: TextStyle(

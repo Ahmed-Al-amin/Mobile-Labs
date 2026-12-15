@@ -1,10 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'services/presence_service.dart';
+import 'state/favorites_cubit.dart';
+import 'state/theme_controller.dart';
 import 'screens/start_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/sign_up_screen.dart';
@@ -24,7 +28,15 @@ Future<void> main() async {
     PresenceService.start();
   }
 
-  runApp(const WanderlyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeController()),
+        BlocProvider(create: (_) => FavoritesCubit()..load()),
+      ],
+      child: const WanderlyApp(),
+    ),
+  );
 }
 
 class WanderlyApp extends StatefulWidget {
@@ -35,8 +47,6 @@ class WanderlyApp extends StatefulWidget {
 }
 
 class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
-  ThemeMode _themeMode = ThemeMode.light;
-
   @override
   void initState() {
     super.initState();
@@ -64,20 +74,12 @@ class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
     }
   }
 
-  void _toggleTheme() {
-    setState(() {
-      _themeMode = _themeMode == ThemeMode.light
-          ? ThemeMode.dark
-          : ThemeMode.light;
-    });
-  }
-
   late final GoRouter _router = GoRouter(
     initialLocation: '/',
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => StartScreen(onToggleTheme: _toggleTheme),
+        builder: (context, state) => const StartScreen(),
       ),
       GoRoute(
         path: '/auth',
@@ -134,7 +136,7 @@ class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
-      themeMode: _themeMode,
+      themeMode: context.watch<ThemeController>().mode,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: seedColor,

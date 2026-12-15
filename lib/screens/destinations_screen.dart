@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../calibration_store.dart';
 import '../models/destination.dart';
+import '../state/favorites_cubit.dart';
 import '../viewmodels/destinations_view_model.dart';
 import '../widgets/animated_favorite_button.dart';
 import '../widgets/flag_image.dart';
@@ -72,6 +74,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
     final destinations = _viewModel.destinations;
     if (destinations.isEmpty) return;
 
+    final favorites = context.read<FavoritesCubit>();
     _dialogOpen = true;
     final random = Random();
     Destination? picked = destinations[random.nextInt(destinations.length)];
@@ -108,7 +111,9 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                 ),
                 TextButton(
                   onPressed: () {
-                    _viewModel.toggleFavorite(picked!.name);
+                    if (!favorites.state.contains(picked!.name)) {
+                      favorites.toggle(picked!.name);
+                    }
                     Navigator.of(dialogContext).pop();
                   },
                   child: const Text('Save to Bucket List'),
@@ -139,6 +144,21 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
     });
   }
 
+  void _openBucketList() {
+    final savedNames = context.read<FavoritesCubit>().state;
+    final savedDestinations = _viewModel.destinations
+        .where((destination) => savedNames.contains(destination.name))
+        .toList();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BucketListScreen(
+          savedDestinations: savedDestinations,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -147,16 +167,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.bookmark),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => BucketListScreen(
-                    savedDestinations: _viewModel.savedDestinations,
-                  ),
-                ),
-              );
-            },
+            onPressed: _openBucketList,
           ),
           IconButton(
             icon: const Icon(Icons.person),
@@ -181,36 +192,41 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
           final destinations = _viewModel.destinations;
           if (destinations.isNotEmpty) {
             return SafeArea(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 12,
-                ),
-                itemCount: destinations.length,
-                itemBuilder: (context, index) {
-                  final destination = destinations[index];
-                  final isFavorite = _viewModel.favoriteNames.contains(
-                    destination.name,
-                  );
-                  return Card(
-                    elevation: 1,
-                    margin: const EdgeInsets.symmetric(vertical: 6),
-                    child: ListTile(
-                      leading: FlagImage(url: destination.flagUrl),
-                      title: Text(
-                        destination.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        '${destination.capital} • ${destination.region} • '
-                        'Pop: ${destination.population}',
-                      ),
-                      trailing: AnimatedFavoriteButton(
-                        isFavorite: isFavorite,
-                        onToggle: () =>
-                            _viewModel.toggleFavorite(destination.name),
-                      ),
+              child: BlocBuilder<FavoritesCubit, Set<String>>(
+                builder: (context, favoriteNames) {
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 12,
                     ),
+                    itemCount: destinations.length,
+                    itemBuilder: (context, index) {
+                      final destination = destinations[index];
+                      final isFavorite = favoriteNames.contains(
+                        destination.name,
+                      );
+                      return Card(
+                        elevation: 1,
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        child: ListTile(
+                          leading: FlagImage(url: destination.flagUrl),
+                          title: Text(
+                            destination.name,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            '${destination.capital} • ${destination.region} • '
+                            'Pop: ${destination.population}',
+                          ),
+                          trailing: AnimatedFavoriteButton(
+                            isFavorite: isFavorite,
+                            onToggle: () => context
+                                .read<FavoritesCubit>()
+                                .toggle(destination.name),
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
