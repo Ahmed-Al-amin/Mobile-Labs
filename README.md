@@ -15,7 +15,8 @@ A Flutter travel-explorer app built **incrementally** across weekly labs. Each l
 | [Lab 4](#lab-4--local-storage-with-sharedpreferences--sqlite) | Local storage with SharedPreferences & SQLite | Done |
 | [Lab 5](#lab-5--cloud-services-with-firebase-firestore--realtime-database) | Cloud services with Firebase: Firestore & Realtime Database | Done |
 | [Lab 6](#lab-6--sensors-location--google-map) | Device sensors, calibration, shake gesture & geolocator distance check-in | Done |
-| Lab 7 | _to be added_ | — |
+| [Lab 7](#lab-7--animations) | Implicit animations: animated favorite heart toggle | Done |
+| Lab 8 | _to be added_ | — |
 
 ## Current App Flow
 
@@ -406,8 +407,27 @@ network refresh is unavailable.
 
 ---
 
+# Lab 7 — Animations
+
+**Goal:** enhance the favorite heart toggle on destination tiles with expressive, multi-layered implicit animations — a pronounced elastic pop, playful tilt, expanding ring burst on favorite, and a crisp icon cross-fade.
+
+### Task 1 — Favorite Heart Pop Animation
+- [x] Created reusable `AnimatedFavoriteButton` widget in `lib/widgets/animated_favorite_button.dart` encapsulating all implicit animations.
+- [x] **Elastic Bounce** (`TweenAnimationBuilder`-driven via `Ticker`): Scales the heart to **1.55×** with `Curves.elasticOut` over **350 ms**, then eases back to `1.0×` for a clearly visible "pop".
+- [x] **Playful Tilt** (`AnimatedRotation`): Tilts the heart ±15° (`turns: 0.04`) during the pop and snaps back to `0.0` for added expressiveness.
+- [x] **Ring Burst** (`TweenAnimationBuilder<double>` inside a `Stack`): On favoriting, animates an expanding red ring (`Container` with `BoxShape.circle`, border) from **size 16 → 44** while fading **opacity 0.8 → 0.0** over **450 ms**.
+- [x] **Crisp Icon Transition** (`AnimatedSwitcher`, **250 ms**): Combined `ScaleTransition` + `FadeTransition` between `Icons.favorite` (`Colors.red`, `ValueKey('fav_true')`) and `Icons.favorite_border` (`Colors.grey`, `ValueKey('fav_false')`).
+- [x] Preserved the existing `_viewModel.toggleFavorite(...)` callback and visual appearance (red filled when favorited, gray outline when unfavorited).
+- [x] Integrated `AnimatedFavoriteButton` into `DestinationsScreen` destination tiles.
+- [x] Files: `lib/widgets/animated_favorite_button.dart`, `lib/screens/destinations_screen.dart`
+
+### Concepts Covered
+`AnimatedSwitcher` · `AnimatedRotation` · `TweenAnimationBuilder` · `Stack` · `ValueKey` · implicit animations · `Curves.elasticOut` · `Curves.easeOut` · `ScaleTransition` · `FadeTransition` · `BoxShape.circle` · `Ticker` · reusable widget encapsulation
+
+---
+
 <!--
-# Lab 7 — <title>
-Copy the Lab 6 layout: goal, tasks with checkboxes, concepts covered.
+# Lab 8 — <title>
+Copy the Lab 7 layout: goal, tasks with checkboxes, concepts covered.
 Then update the Progress table and App Flow at the top.
 -->

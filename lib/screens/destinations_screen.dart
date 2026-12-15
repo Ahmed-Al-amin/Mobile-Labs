@@ -8,6 +8,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../calibration_store.dart';
 import '../models/destination.dart';
 import '../viewmodels/destinations_view_model.dart';
+import '../widgets/animated_favorite_button.dart';
 import '../widgets/flag_image.dart';
 import 'bucket_list_screen.dart';
 
@@ -204,15 +205,10 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                         '${destination.capital} • ${destination.region} • '
                         'Pop: ${destination.population}',
                       ),
-                      trailing: IconButton(
-                        onPressed: () =>
+                      trailing: AnimatedFavoriteButton(
+                        isFavorite: isFavorite,
+                        onToggle: () =>
                             _viewModel.toggleFavorite(destination.name),
-                        icon: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: isFavorite
-                              ? Colors.red
-                              : Colors.grey,
-                        ),
                       ),
                     ),
                   );
